@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShimmerOS > Home</title>
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/smarthome.css">
+  <script>
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ShimmerOS_theme') || 'lavender-light'); }
+    catch (e) { document.documentElement.setAttribute('data-theme', 'lavender-light'); }
+  </script>
+  <link rel="stylesheet" href="../../assets/css/glass.css">
+</head>
+<body>
+    <!-- MENU BAR -->
+    <div class="menu-bar">
+        <div class="menu-left">
+            <span class="menu-logo">🏠</span>
+            <span class="menu-item">Home</span>
+            <span class="menu-item">Rooms</span>
+            <span class="menu-item">Scenes</span>
+            <span class="menu-item">Help</span>
+        </div>
+        <div class="menu-right">
+            <span class="menu-icon"><img src="../../assets/imgs/system-icons/wifi-high.png" class="menu-img" alt="WiFi"></span>
+            <span class="menu-icon"><img src="../../assets/imgs/system-icons/heart.png" class="menu-img" alt="Heart"></span>
+            <span class="menu-icon" id="menuTime">Loading...</span>
+        </div>
+    </div>
+
+    <!-- HOME WINDOW -->
+    <div class="window home-window">
+        <div class="window-bar">
+            <div class="window-controls">
+                <button class="control-btn close" onclick="window.location.href='../../home/index.html'" title="Close"></button>
+                <button class="control-btn minimize" title="Minimize"></button>
+                <button class="control-btn maximize" title="Maximize"></button>
+            </div>
+            <span class="window-title">Home</span>
+            <span class="conn" id="conn"><i></i><b>Connecting…</b></span>
+        </div>
+
+        <div class="tabs" role="tablist">
+            <button class="tab on" role="tab" data-tab="house" aria-selected="true">My home</button>
+            <button class="tab" role="tab" data-tab="esp" aria-selected="false">ESP32 · Wokwi</button>
+            <span class="course-tag">IoT</span>
+        </div>
+
+        <div class="pane" id="house">
+            <header class="hero">
+                <div>
+                    <h1>Rainy evening at home</h1>
+                    <p class="muted">Lamps, fan, curtains, the front door and the cat's feeder, all on one ESP32 over MQTT.</p>
+                </div>
+                <div class="climate glass">
+                    <span class="muted">Living room</span>
+                    <strong id="temp">--°</strong>
+                    <span class="muted" id="hum">humidity --%</span>
+                </div>
+            </header>
+
+            <h2 class="sec">Scenes</h2>
+            <div class="scenes" id="scenes"></div>
+
+            <div id="rooms"></div>
+
+            <h2 class="sec">MQTT messages</h2>
+            <pre class="log" id="log"></pre>
+            <p class="muted small" id="note"></p>
+        </div>
+
+        <div class="pane" id="esp" hidden>
+            <div class="card glass">
+                <h3>Run the board in Wokwi</h3>
+                <ol>
+                    <li>Open wokwi.com and start a new ESP32 project.</li>
+                    <li>Paste <code>sketch.ino</code> and <code>diagram.json</code> below over the defaults, then add a <code>libraries.txt</code> file.</li>
+                    <li>Press play. The board joins the Wokwi-GUEST Wi-Fi, then the MQTT broker.</li>
+                    <li>Come back to My home: the dot turns green and every tile drives the board.</li>
+                </ol>
+                <p class="muted small">Board: 4 LEDs (living lamp, bedroom lamp, fairy lights, fan), 3 servos (curtains, feeder, door lock), a DHT22 climate sensor and a PIR motion sensor.</p>
+            </div>
+            <div id="files"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="../../assets/js/smarthome.js"></script>
+    <script src="../../assets/js/rain.js"></script>
+</body>
+</html>

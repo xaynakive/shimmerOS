@@ -11,6 +11,7 @@
         const savedTheme = localStorage.getItem('ShimmerOS_theme') || 'lavender-light';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
+  <link rel="stylesheet" href="../assets/css/glass.css">
 </head>
 <body>
     <!-- MENU BAR -->
@@ -90,6 +91,21 @@
                     <div class="desktop-icon">
                         <img src="../assets/imgs/home-icons/scrapbook.png" alt="Scrapbook" class="icon-img" id="icon-scrapbook" onclick="window.location.href='../apps/scrapbook/index.html'">
                         <span class="icon-label">Scrapbook</span>
+                    </div>
+
+                    <div class="desktop-icon" onclick="window.location.href='../apps/ocean/index.html'">
+                        <span class="icon-img glass-icon gi-ocean" role="img" aria-label="Ocean"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20c3-3 5-3 8 0s5 3 8 0 5-3 8 0"/><path d="M4 26c3-3 5-3 8 0s5 3 8 0 5-3 8 0" opacity=".6"/><circle cx="17" cy="10" r="4" fill="#fff" stroke="none"/></svg></span>
+                        <span class="icon-label">Ocean</span>
+                    </div>
+
+                    <div class="desktop-icon" onclick="window.location.href='../apps/camera/index.html'">
+                        <span class="icon-img glass-icon gi-camera" role="img" aria-label="Camera"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M5 11h6l2-3h8l2 3h6v15H5z"/><circle cx="17" cy="18" r="5"/></svg></span>
+                        <span class="icon-label">Camera</span>
+                    </div>
+
+                    <div class="desktop-icon" onclick="window.location.href='../apps/smarthome/index.html'">
+                        <span class="icon-img glass-icon gi-home" role="img" aria-label="Home"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 16 17 6l12 10v12H5z"/><path d="M14 28v-7h6v7"/></svg></span>
+                        <span class="icon-label">Home</span>
                     </div>
                 </div>
             </div>
@@ -205,6 +221,15 @@
         </div>
         <div class="dock-app" onclick="window.location.href='../home/index.html'">
             <img src="../assets/imgs/home-icons/home.png" alt="Home" class="dock-icon-img" id="dock-home">
+        </div>
+        <div class="dock-app" onclick="window.location.href='../apps/ocean/index.html'" title="Ocean">
+            <span class="dock-icon-img glass-icon gi-ocean" role="img" aria-label="Ocean"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20c3-3 5-3 8 0s5 3 8 0 5-3 8 0"/><path d="M4 26c3-3 5-3 8 0s5 3 8 0 5-3 8 0" opacity=".6"/><circle cx="17" cy="10" r="4" fill="#fff" stroke="none"/></svg></span>
+        </div>
+        <div class="dock-app" onclick="window.location.href='../apps/camera/index.html'" title="Camera">
+            <span class="dock-icon-img glass-icon gi-camera" role="img" aria-label="Camera"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M5 11h6l2-3h8l2 3h6v15H5z"/><circle cx="17" cy="18" r="5"/></svg></span>
+        </div>
+        <div class="dock-app" onclick="window.location.href='../apps/smarthome/index.html'" title="Home">
+            <span class="dock-icon-img glass-icon gi-home" role="img" aria-label="Home"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 16 17 6l12 10v12H5z"/><path d="M14 28v-7h6v7"/></svg></span>
         </div>
         <div class="dock-separator"></div>
         <div class="dock-app" onclick="window.location.href='../index.html'">

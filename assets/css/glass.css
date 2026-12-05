@@ -1,0 +1,153 @@
+/* ========================================
+   ShimmerOS · iOS GLASS LAYER
+   Loaded last on every page. Turns widgets, windows, the dock
+   and the menu bar into tinted liquid glass, on top of whichever
+   colour theme is active (Lavender, Rose, Pearl...).
+   ======================================== */
+
+:root {
+    --glass-tint: color-mix(in srgb, var(--widget-bg) 34%, transparent);
+    --glass-sheen: linear-gradient(140deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.10) 38%,
+        rgba(255, 255, 255, 0.04) 60%,
+        rgba(255, 255, 255, 0.16) 100%);
+    --glass-rim: rgba(255, 255, 255, 0.55);
+    --glass-blur: blur(26px) saturate(190%);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 18px 48px rgba(30, 20, 60, 0.20);
+    --glass-radius: 26px;
+}
+
+[data-theme$="-dark"] {
+    --glass-tint: color-mix(in srgb, var(--widget-bg) 42%, rgba(10, 8, 20, 0.35));
+    --glass-sheen: linear-gradient(140deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.04) 40%,
+        rgba(255, 255, 255, 0.02) 60%,
+        rgba(255, 255, 255, 0.08) 100%);
+    --glass-rim: rgba(255, 255, 255, 0.22);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+/* soft light blooms behind the glass so it has something to refract */
+body {
+    background:
+        radial-gradient(60% 50% at 85% 15%, rgba(255, 255, 255, 0.45), transparent 60%),
+        radial-gradient(55% 45% at 10% 90%, color-mix(in srgb, var(--color-primary-light) 70%, transparent), transparent 65%),
+        radial-gradient(40% 35% at 55% 55%, rgba(255, 214, 236, 0.35), transparent 70%),
+        linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+    background-attachment: fixed;
+}
+
+/* ---------- the glass itself ---------- */
+.widget,
+.window,
+.settings-window,
+.glass {
+    background: var(--glass-sheen), var(--glass-tint) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid var(--glass-rim) !important;
+    border-radius: var(--glass-radius) !important;
+    box-shadow: var(--glass-shadow) !important;
+}
+
+.widget:hover {
+    background: var(--glass-sheen), color-mix(in srgb, var(--widget-bg) 46%, transparent) !important;
+}
+
+.window-bar {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: none !important;
+    height: 44px !important;
+    padding: 0 18px !important;
+}
+
+.control-btn {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- menu bar: a floating glass strip ---------- */
+.menu-bar {
+    background: var(--glass-sheen), color-mix(in srgb, var(--menubar-bg) 45%, transparent) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border-bottom: 1px solid var(--glass-rim) !important;
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- dock: a pill of glass ---------- */
+.dock {
+    background: var(--glass-sheen), var(--glass-tint) !important;
+    border: 1px solid var(--glass-rim);
+    border-radius: 30px !important;
+    padding: 10px 14px !important;
+    box-shadow: var(--glass-shadow) !important;
+}
+
+.dock-app { border-radius: 15px; }
+
+.dock-separator { background: rgba(255, 255, 255, 0.4) !important; }
+
+/* ---------- inputs and buttons feel like iOS ---------- */
+.window input:not([type="checkbox"]):not([type="range"]),
+.window textarea,
+.window select {
+    border-radius: 14px;
+}
+
+/* ---------- glass app icons (new apps) ---------- */
+.glass-icon {
+    display: grid !important;
+    place-items: center;
+    border-radius: 14px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -6px 12px rgba(0, 0, 0, 0.10),
+        0 6px 16px rgba(30, 20, 60, 0.22) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), transparent 45%);
+    pointer-events: none;
+}
+
+.glass-icon svg { width: 58%; height: 58%; position: relative; z-index: 1; }
+
+.gi-home   { background: linear-gradient(160deg, #ffd98a, #ff9a62); }
+.gi-camera { background: linear-gradient(160deg, #57506a, #1d1a26); }
+.gi-ocean  { background: linear-gradient(160deg, #8fdcff, #3b5bdb); }
+
+/* desktop icon grid now holds nine apps */
+.desktop-icons-container { height: auto !important; padding: 6px 0; }
+.desktop-icons-grid { grid-template-rows: none !important; grid-auto-rows: 80px; }
+
+/* new-app badge (which course each app is for) */
+.course-tag {
+    display: inline-block;
+    font: 600 11px/1 'Mali', sans-serif;
+    padding: 5px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.35);
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

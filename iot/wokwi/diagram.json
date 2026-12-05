@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "author": "xayna",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r0",
+      "top": -40,
+      "left": 190,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_living",
+      "top": -140,
+      "left": 220,
+      "attrs": {
+        "color": "yellow",
+        "label": "living"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -40,
+      "left": 260,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bedroom",
+      "top": -140,
+      "left": 290,
+      "attrs": {
+        "color": "orange",
+        "label": "bedroom"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": -40,
+      "left": 330,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_fairy",
+      "top": -140,
+      "left": 360,
+      "attrs": {
+        "color": "magenta",
+        "label": "fairy"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": -40,
+      "left": 400,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_fan",
+      "top": -140,
+      "left": 430,
+      "attrs": {
+        "color": "cyan",
+        "label": "fan"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo_curtains",
+      "top": 60,
+      "left": 260,
+      "attrs": {
+        "label": "curtains"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo_feeder",
+      "top": 170,
+      "left": 260,
+      "attrs": {
+        "label": "feeder"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo_door",
+      "top": 280,
+      "left": 260,
+      "attrs": {
+        "label": "door"
+      }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -20,
+      "left": -150,
+      "attrs": {
+        "temperature": "27.5",
+        "humidity": "68"
+      }
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir",
+      "top": 160,
+      "left": -170,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:25",
+      "r0:2",
+      "green",
+      []
+    ],
+    [
+      "r0:1",
+      "led_living:A",
+      "green",
+      []
+    ],
+    [
+      "led_living:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:26",
+      "r1:2",
+      "green",
+      []
+    ],
+    [
+      "r1:1",
+      "led_bedroom:A",
+      "green",
+      []
+    ],
+    [
+      "led_bedroom:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:27",
+      "r2:2",
+      "green",
+      []
+    ],
+    [
+      "r2:1",
+      "led_fairy:A",
+      "green",
+      []
+    ],
+    [
+      "led_fairy:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:14",
+      "r3:2",
+      "green",
+      []
+    ],
+    [
+      "r3:1",
+      "led_fan:A",
+      "green",
+      []
+    ],
+    [
+      "led_fan:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "servo_curtains:PWM",
+      "esp:18",
+      "orange",
+      []
+    ],
+    [
+      "servo_curtains:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "servo_curtains:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servo_feeder:PWM",
+      "esp:19",
+      "orange",
+      []
+    ],
+    [
+      "servo_feeder:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "servo_feeder:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servo_door:PWM",
+      "esp:21",
+      "orange",
+      []
+    ],
+    [
+      "servo_door:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "servo_door:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dht:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "dht:SDA",
+      "esp:15",
+      "green",
+      []
+    ],
+    [
+      "dht:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pir:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pir:OUT",
+      "esp:13",
+      "purple",
+      []
+    ],
+    [
+      "pir:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

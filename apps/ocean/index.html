@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShimmerOS > Ocean</title>
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/smarthome.css">
+  <script>
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ShimmerOS_theme') || 'lavender-light'); }
+    catch (e) { document.documentElement.setAttribute('data-theme', 'lavender-light'); }
+  </script>
+  <link rel="stylesheet" href="../../assets/css/glass.css">
+</head>
+<body>
+    <div class="window home-window" style="height:auto">
+        <div class="window-bar">
+            <div class="window-controls">
+                <button class="control-btn close" onclick="window.location.href='../../home/index.html'" title="Close"></button>
+                <button class="control-btn minimize" title="Minimize"></button>
+                <button class="control-btn maximize" title="Maximize"></button>
+            </div>
+            <span class="window-title">Ocean</span>
+            <span class="course-tag">Deep Learning</span>
+        </div>
+        <div class="pane">
+            <div class="hero"><div><h1>Ocean is being built</h1><p class="muted">Ocean listens for "Ocean…" and the meow translator tells you if your cat is hungry, wants attention or feels alone.</p></div></div>
+        </div>
+    </div>
+</body>
+</html>
