@@ -1,36 +1,472 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShimmerOS</title>
-  <link rel="stylesheet" href="assets/css/themes.css">
-  <link rel="stylesheet" href="assets/css/lockscreen.css">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <script>
-    // Load saved theme
-    const savedTheme = localStorage.getItem('ShimmerOS_theme') || 'lavender-light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  </script>
-  <link rel="stylesheet" href="assets/css/glass.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>luvr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a soft, sleepy pixel world at golden hour, Ghibli-gentle, never loud
+   IDEA: the start screen of a handheld game: walk, find the relic, reach into the glass
+   PICTURE: a hand-painted pixel meadow (dithered sky, mist hills, round trees, flowers, butterflies, light rays)
+   COLOUR+TYPE: mauve, peach, sage and honey light; Pixelify Sans for every word
+   LAYOUT: full-bleed canvas, quest tag top-left, dialog box bottom, touch pad on phones */
+:root{--ink:#3b2d45;--paper:#fff7ee;--mauve:#b58fc9;--mauve-d:#7d5e93;--peach:#f6cdb5;--honey:#ffe08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1a1422;overflow:hidden;font-family:'Pixelify Sans',ui-monospace,monospace;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;object-fit:cover}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="lockscreen">
+<body>
+<canvas id="game" aria-label="A pixel meadow at golden hour"></canvas>
 
-  <!-- Background wallpaper -->
-  <div class="lockscreen-bg" id="lockscreenBg"></div>
+<style>
+.title{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:5;transition:opacity .8s}
+.title.gone{opacity:0;pointer-events:none}
+.title h1{margin:0;font-weight:700;font-size:clamp(64px,16vw,150px);line-height:.9;color:var(--paper);letter-spacing:.02em;
+ text-shadow:0 6px 0 var(--mauve-d),0 12px 0 rgba(59,45,69,.25)}
+.title>div{padding:28px 34px;background:radial-gradient(closest-side,rgba(125,94,147,.42),transparent)}
+.title p{margin:12px 0 0;font-size:clamp(16px,3.6vw,22px);color:var(--paper);text-shadow:0 2px 0 var(--mauve-d)}
+.start{margin-top:34px;padding:12px 26px;min-height:48px;font-size:20px;font-weight:600;background:var(--paper);color:var(--mauve-d);border:0;border-radius:4px;
+ box-shadow:0 0 0 3px var(--mauve-d),0 6px 0 3px var(--mauve-d);animation:blink 1.4s steps(2) infinite}
+.start:active{transform:translateY(4px);box-shadow:0 0 0 3px var(--mauve-d),0 2px 0 3px var(--mauve-d)}
+@keyframes blink{50%{opacity:.55}}
+.title small{display:block;margin-top:18px;font-size:14px;color:var(--paper);opacity:.9;text-shadow:0 1px 0 var(--mauve-d)}
+</style>
+<section class="title" id="title">
+ <div>
+  <h1>luvr</h1>
+  <p>a tiny world by xayna</p>
+  <button class="start" id="start">press start</button>
+  <small>arrows or A / D to walk · space to interact</small>
+ </div>
+</section>
 
-  <!-- Center content -->
-  <div class="lockscreen-center">
-    <div class="date-display" id="dateDisplay">Friday, August 18</div>
-    <div class="time-display" id="time">9:41</div>
-  </div>
+<style>
+.quest{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:4;padding:8px 12px;font-size:15px;font-weight:600;background:rgba(255,247,238,.92);
+ border-radius:4px;box-shadow:0 0 0 3px var(--mauve-d);opacity:0;transform:translateY(-8px);transition:.5s}
+.quest.on{opacity:1;transform:none}
+.quest.done{background:var(--honey)}
+.dialog{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 28px));z-index:4;
+ background:rgba(255,247,238,.96);border-radius:6px;padding:16px 18px 14px;box-shadow:0 0 0 3px var(--mauve-d),0 8px 0 3px rgba(59,45,69,.35);
+ font-size:clamp(16px,3.8vw,19px);line-height:1.45;display:none}
+.dialog.on{display:block}
+.dialog .who{font-weight:700;color:var(--mauve-d);font-size:14px;margin-bottom:4px}
+.dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.dialog button{border:0;border-radius:4px;padding:8px 14px;min-height:44px;font-size:16px;font-weight:600;background:var(--mauve);color:#fff;box-shadow:0 4px 0 var(--mauve-d)}
+.dialog button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mauve-d)}
+.pad{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 16px;z-index:3;pointer-events:none}
+.pad.on{display:flex}
+.pad div{display:flex;gap:12px}
+.pad button{pointer-events:auto;width:60px;height:60px;border:0;border-radius:50%;background:rgba(255,247,238,.85);color:var(--mauve-d);font-size:24px;font-weight:700;
+ box-shadow:0 0 0 3px var(--mauve-d),0 5px 0 3px var(--mauve-d)}
+.pad button:active{transform:translateY(4px);box-shadow:0 0 0 3px var(--mauve-d),0 1px 0 3px var(--mauve-d)}
+.pad .act{background:var(--honey)}
+.boot{position:fixed;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s;text-align:center;color:var(--mauve-d)}
+.boot.on{opacity:1}
+.boot b{display:block;font-size:clamp(17px,5vw,48px);font-weight:700}
+.boot span{font-size:clamp(10px,2.6vw,16px)!important}
+.boot span{font-size:clamp(13px,3vw,16px);opacity:.85}
+.flash{position:fixed;inset:0;background:#fff7ee;z-index:7;opacity:0;pointer-events:none;transition:opacity .9s}
+.flash.on{opacity:1}
+.quest{max-width:calc(100% - 150px)}
+@media(max-width:600px){.quest,.skip{font-size:12px}}
+.skip{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:6;border:0;background:rgba(255,247,238,.85);border-radius:4px;padding:8px 12px;min-height:40px;
+ font-size:14px;font-weight:600;color:var(--mauve-d);box-shadow:0 0 0 3px var(--mauve-d)}
+</style>
+<div class="quest" id="quest">✦ quest: find the humming relic</div>
+<div class="dialog" id="dialog" role="status" aria-live="polite"><div class="who" id="who"></div><div id="line"></div><div class="row" id="row"></div></div>
+<div class="pad" id="pad">
+ <div><button id="L" aria-label="walk left">◀</button><button id="R" aria-label="walk right">▶</button></div>
+ <div><button class="act" id="A" aria-label="interact">✦</button></div>
+</div>
+<div class="boot" id="boot"><div><b>shimmerOS</b><span id="bootline">waking up the cats…</span></div></div>
+<div class="flash" id="flash"></div>
+<button class="skip" id="skip">skip to OS →</button>
 
-    <!-- Bottom section -->
-    <div class="lockscreen-bottom">
-        <button class="hint" id="unlockButton" type="button">Press Enter or tap to unlock</button>
-    </div>
+<script>
+{
+const NEXT = 'lock/index.html';           // where the console boots to (ShimmerOS lock screen)
+const cv = document.getElementById('game'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(pointer: coarse)').matches;
 
-  <script src="assets/js/lockscreen.js"></script>
-  <script src="assets/js/rain.js"></script>
+/* ---------- seeded random ---------- */
+let seed = 7;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* ---------- palette ---------- */
+const SKY = ['#8aa6d6', '#a9b3e0', '#c8b3dc', '#e3bcd2', '#f6cdb5', '#ffe0b8', '#fff0cf'];
+const C = {
+  hillFar: '#b7c6c9', hillFar2: '#c9d3cf', hillMid: '#9fbf9f', hillMid2: '#b5d1a8',
+  leafD: '#5f8f6e', leaf: '#7fb07f', leafL: '#a8d08e', leafHi: '#d4ec9e', trunk: '#7b6476', trunkD: '#5e4b5c',
+  grass: '#9fd184', grassD: '#82bb70', grassL: '#c2e59a', path: '#efdcae', pathD: '#ddc38f', soil: '#c4a07e',
+  stone: '#d9d0e2', stoneD: '#aa9fbd', stoneDD: '#857a9a'
+};
+const FLOWERS = ['#f4a6c0', '#c99bc8', '#ffe08a', '#fff6e6', '#a9c8f0', '#f7b58e'];
+
+/* ---------- sprites (pixel maps) ---------- */
+const PAL = { h: '#3a2b3f', H: '#5b4562', s: '#f5d2bf', S: '#e3b4a2', e: '#2a2030', p: '#f2a0a8', d: '#b58fc9', D: '#8f6fa8', w: '#fff3ea', b: '#6b4f5e',
+  k: '#2b2433', o: '#fff7ee', m: '#c9a3c9', M: '#9c79a6', x: '#2b2440', g: '#9ee6d0', r: '#f4a6c0', y: '#ffe08a' };
+const top = [
+  '....hhhh....', '...hhhhhh...', '..hhhhhhhh..', '..hhhhhhss..', '..hhhhsses..', '..hhhhssss..', '..hhhhspS...', '..hhhhss....',
+  '..hhhdwwd...', '..hhddddddd.', '..hhdddddd..', '...hdddddd..', '...dddddddd.', '...DdDdDdD..'];
+const GIRL = [
+  top.concat(['....s...s...', '....b...b...']),
+  top.concat(['...s.....s..', '...b.....b..']),
+  top.concat(['.....s.s....', '.....bb.....'])
+];
+const GIRL_REACH = [top.slice(0, 9).concat(['..hhddddddss', '..hhdddddd..']).concat(top.slice(11)).concat(['....s...s...', '....b...b...'])];
+const CAT = [
+  ['k.......k.k', 'k......kkkk', '.kkkkkkokko', '.kkkkkkkkkk', '.kkkkkkkk..', '.k.k...k.k.'],
+  ['k.......k.k', 'k......kkkk', '.kkkkkkokko', '.kkkkkkkkkk', '.kkkkkkkk..', '..k.k.k.k..']
+];
+const CONSOLE = [
+  '...mmmmmmmmmmmmmmmmmmmmmm...', '..mmmmmmmmmmmmmmmmmmmmmmmm..', '.mmmmmxxxxxxxxxxxxxxxxmmmmm.', '.mmmmmxggggggggggggggxmmmmm.',
+  '.mMmmmxggggggggggggggxmmrmm.', '.MMMmmxggggggggggggggxmmmmm.', '.mMmmmxggggggggggggggxmyymm.', '.mmmmmxggggggggggggggxmyymm.',
+  '.mmmmmxxxxxxxxxxxxxxxxmmmmm.', '.mmmmmmmmmmmmmmmmmmmmmmmmmm.', '..mmmmmmmmmmmmmmmmmmmmmmmm..', '...MMMMMMMMMMMMMMMMMMMMMM...'];
+function sprite(rows, flip) {
+  const w = rows[0].length, h = rows.length, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = PAL[ch]; g.fillRect(flip ? w - 1 - x : x, y, 1, 1); } }));
+  return c;
+}
+const girlR = GIRL.map(r => sprite(r)), girlL = GIRL.map(r => sprite(r, true));
+const girlReach = sprite(GIRL_REACH[0]);
+const catR = CAT.map(r => sprite(r)), catL = CAT.map(r => sprite(r, true));
+const consoleSp = sprite(CONSOLE);
+
+/* ---------- world ---------- */
+let W = 320; const WORLD = 1500;
+let H = 180, GY = 140, layers = {}, clouds = [], flowers = [], bflies = [], motes = [];
+const SHRINE = WORLD - 190;
+
+function off(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+
+function blob(g, cxp, cyp, r, fill) {           // pixel circle
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * .6) { g.fillStyle = typeof fill === 'function' ? fill(x, y) : fill; g.fillRect(cxp + x, cyp + y, 1, 1); }
+}
+
+function build() {
+  const vw = innerWidth, vh = innerHeight;
+  const portrait = vh > vw;
+  W = portrait ? 200 : 320;
+  H = Math.round(Math.min(portrait ? W * 1.3 : 420, Math.max(170, W * vh / vw)));
+  GY = H - Math.round(Math.min(64, H * .26));
+  cv.width = W; cv.height = H; cx.imageSmoothingEnabled = false;
+  seed = 7;
+
+  /* sky: dithered bands + sun glow */
+  const [sky, sg] = off(W, H);
+  const skyH = GY + 10;
+  for (let y = 0; y < H; y++) {
+    const t = Math.min(1, y / skyH) * (SKY.length - 1), i = Math.floor(t), f = t - i;
+    for (let x = 0; x < W; x++) {
+      const pick = f * 16 > bayer[y & 3][x & 3] ? Math.min(i + 1, SKY.length - 1) : i;
+      sg.fillStyle = SKY[pick]; sg.fillRect(x, y, 1, 1);
+    }
+  }
+  const sx = W * .78, sy = GY - 52;
+  for (let r = 60; r > 0; r -= 6) { sg.fillStyle = `rgba(255,236,196,${.05})`; blob(sg, sx | 0, sy | 0, r, sg.fillStyle); }
+  blob(sg, sx | 0, sy | 0, 9, '#fff6dc'); blob(sg, sx | 0, sy | 0, 6, '#fffaf0');
+  layers.sky = sky; layers.sun = [sx, sy];
+
+  /* clouds */
+  clouds = [];
+  for (let i = 0; i < 6; i++) {
+    const w = 40 + rnd() * 40 | 0, h = 18, [c, g] = off(w, h);
+    for (let k = 0; k < 5; k++) {
+      const r = 5 + rnd() * 5 | 0, px = 8 + rnd() * (w - 16) | 0, py = h - r - 2;
+      blob(g, px, py, r, (x, y) => y > r * .35 ? '#efd3dc' : '#fff4ec');
+    }
+    clouds.push({ c, x: rnd() * (W + 120) - 60, y: 8 + rnd() * (GY * .45), v: .02 + rnd() * .04 });
+  }
+
+  /* far hills (parallax .25) */
+  const fw = Math.ceil(WORLD * .25 + W), [far, fg] = off(fw, H);
+  for (let x = 0; x < fw; x++) {
+    const h1 = GY - 34 - Math.sin(x * .021) * 10 - Math.sin(x * .053 + 1) * 5 | 0;
+    for (let y = h1; y < H; y++) { fg.fillStyle = y < h1 + 2 && (x + y) % 2 ? C.hillFar2 : C.hillFar; fg.fillRect(x, y, 1, 1); }
+    const h2 = GY - 18 - Math.sin(x * .03 + 2) * 8 - Math.sin(x * .011) * 6 | 0;
+    for (let y = h2; y < H; y++) { fg.fillStyle = y < h2 + 2 && (x + y) % 2 ? C.hillMid2 : C.hillMid; fg.fillRect(x, y, 1, 1); }
+  }
+  layers.far = far;
+
+  /* mid trees (parallax .6) */
+  const mw = Math.ceil(WORLD * .6 + W), [mid, mg] = off(mw, H);
+  for (let tx = 10; tx < mw; tx += 22 + rnd() * 30) {
+    const base = GY - 4, th = 26 + rnd() * 30 | 0, x0 = tx | 0;
+    mg.fillStyle = C.trunkD; mg.fillRect(x0, base - th, 4, th);
+    mg.fillStyle = C.trunk; mg.fillRect(x0 + 1, base - th, 2, th);
+    for (let k = 0; k < 6; k++) {
+      const r = 8 + rnd() * 8 | 0, px = x0 + 2 + (rnd() * 22 - 11) | 0, py = base - th - rnd() * 12 | 0;
+      blob(mg, px, py, r, (x, y) => (x + y < -r * .7 ? C.leafHi : x + y < -r * .2 ? C.leafL : x + y < r * .5 ? C.leaf : C.leafD));
+    }
+  }
+  layers.mid = mid;
+
+  /* ground (parallax 1) */
+  const [gr, gg] = off(WORLD + W, H);
+  for (let y = GY - 6; y < H; y++) for (let x = 0; x < WORLD + W; x++) {
+    const edge = GY - 6 + Math.round(Math.sin(x * .09) * 1.5 + Math.sin(x * .23) * 1);
+    if (y < edge) continue;
+    let col = (x * 7 + y * 13) % 11 === 0 ? C.grassL : C.grass;
+    if (y > H - 14) col = (x + y) % 2 ? C.grassD : C.grass;
+    if (y > GY + 2 && y < GY + 10) col = (x * 3 + y) % 9 === 0 ? C.pathD : C.path;
+    gg.fillStyle = col; gg.fillRect(x, y, 1, 1);
+  }
+  for (let i = 0; i < 520; i++) {                 // flowers + tufts
+    const x = rnd() * (WORLD + W) | 0, y = (GY - 4 + rnd() * (H - GY + 2)) | 0;
+    if (y > GY + 1 && y < GY + 11) continue;
+    if (rnd() < .45) { gg.fillStyle = C.grassD; gg.fillRect(x, y - 2, 1, 3); gg.fillRect(x + 2, y - 1, 1, 2); }
+    else { const f = FLOWERS[rnd() * FLOWERS.length | 0]; gg.fillStyle = C.grassD; gg.fillRect(x, y, 1, 2); gg.fillStyle = f; gg.fillRect(x - 1, y - 1, 3, 1); gg.fillRect(x, y - 2, 1, 3); gg.fillStyle = '#fff6e6'; gg.fillRect(x, y - 1, 1, 1); }
+  }
+  // shrine pedestal
+  const px = SHRINE;
+  gg.fillStyle = C.stoneDD; gg.fillRect(px - 20, GY - 2, 40, 6);
+  gg.fillStyle = C.stoneD; gg.fillRect(px - 18, GY - 8, 36, 7);
+  gg.fillStyle = C.stone; gg.fillRect(px - 16, GY - 12, 32, 5);
+  gg.fillStyle = '#efe8f4'; gg.fillRect(px - 16, GY - 12, 32, 1);
+  layers.ground = gr;
+
+  /* butterflies + motes */
+  bflies = ['#f4a6c0', '#c99bc8', '#ffd27a'].map((c, i) => ({ c, x: 120 + i * 260, y: GY - 30 - i * 6, t: i * 40 }));
+  motes = Array.from({ length: 26 }, () => ({ x: rnd() * W, y: rnd() * GY, v: .05 + rnd() * .12, p: rnd() * 6 }));
+}
+
+/* ---------- state ---------- */
+const P = { x: 70, vx: 0, face: 1, frame: 0, ft: 0 };
+const CATS = { x: 50, face: 1, frame: 0 };
+let wasNear = false, cam = 0, state = 'title', t0 = performance.now(), keys = {}, target = null, ripple = 0, tiles = null, collapseT = 0, consoleScale = 1;
+
+/* ---------- dialog ---------- */
+let typing = null;
+function say(who, text, buttons = []) {
+  const d = $('dialog'); d.classList.add('on');
+  $('who').textContent = who; $('row').innerHTML = '';
+  const line = $('line'); line.textContent = '';
+  clearInterval(typing);
+  let i = 0;
+  if (still) line.textContent = text;
+  else typing = setInterval(() => { line.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 22);
+  buttons.forEach(([label, fn]) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); $('row').appendChild(b); });
+  setTimeout(() => $('row').querySelector('button')?.focus(), 30);
+}
+const hush = () => { $('dialog').classList.remove('on'); clearInterval(typing); };
+
+/* ---------- sound (tiny, optional) ---------- */
+let ac = null;
+function chime(notes) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .6);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .65);
+    });
+  } catch (e) {}
+}
+
+/* ---------- flow ---------- */
+function start() {
+  if (state !== 'title') return;
+  $('title').classList.add('gone'); chime([523, 659, 784]);
+  state = 'intro';
+  say('???', 'you wake up somewhere soft. the light is golden and the grass is humming a little.', [['next', () =>
+    say('???', 'somewhere past the hill, something made of glass is calling your name.', [['let’s go', () => {
+      hush(); state = 'explore'; $('quest').classList.add('on'); if (touch) $('pad').classList.add('on');
+    }]])]]);
+}
+function nearShrine() { return Math.abs(P.x - (SHRINE - 26)) < 30; }
+function offerReach() {
+  if (state !== 'explore') return;
+  state = 'near'; P.vx = 0; $('pad').classList.remove('on');
+  say('the relic', 'inside the glass floats a tiny console. they say a whole world lives in it.', [['walk away', () => { hush(); state = 'explore'; P.x -= 34; if (touch) $('pad').classList.add('on'); }], ['reach in ✦', reach]]);
+}
+function reach() {
+  hush(); state = 'reach'; P.face = 1; ripple = 0; $('pad').classList.remove('on');
+  $('quest').textContent = '✦ quest complete'; $('quest').classList.add('done');
+  chime([392, 523, 659, 880]);
+  setTimeout(() => say('', 'the glass doesn’t break. it lets you in.'), 500);
+  setTimeout(() => { hush(); collapse(); }, still ? 600 : 2300);
+}
+function collapse() {
+  state = 'collapse'; collapseT = performance.now();
+  if (still) { bootUp(); return; }
+  const img = cx.getImageData(0, 0, W, H), S = 4, cxp = shrineScreenX(), cyp = GY - 30;
+  tiles = [];
+  for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
+    const [c, g] = off(S, S); const d = g.createImageData(S, S);
+    for (let yy = 0; yy < S; yy++) for (let xx = 0; xx < S; xx++) { const si = ((y + yy) * W + x + xx) * 4, di = (yy * S + xx) * 4; for (let k = 0; k < 4; k++) d.data[di + k] = img.data[si + k]; }
+    g.putImageData(d, 0, 0);
+    const dist = Math.hypot(x - cxp, y - cyp);
+    tiles.push({ c, x, y, vx: (x - cxp) * .004 + (rnd() - .5) * .3, vy: -rnd() * .6, delay: dist * 4 + rnd() * 120, a: 1 });
+  }
+}
+function bootUp() {
+  state = 'console'; $('boot').classList.add('on');
+  const lines = ['waking up the cats…', 'polishing the glass…', 'hello, traveller ✦'];
+  lines.forEach((l, i) => setTimeout(() => $('bootline').textContent = l, i * 900));
+  setTimeout(() => { $('flash').classList.add('on'); chime([784, 988, 1175]); }, 2700);
+  setTimeout(() => { location.href = NEXT; }, 3600);
+}
+$('start').addEventListener('click', start);
+$('skip').addEventListener('click', () => { location.href = NEXT; });
+
+/* ---------- input ---------- */
+addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (state === 'title' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); }
+  else if (state === 'explore' && (e.key === ' ' || e.key === 'e' || e.key === 'E' || e.key === 'Enter') && nearShrine()) { e.preventDefault(); offerReach(); }
+});
+addEventListener('keyup', e => { keys[e.key] = false; });
+const hold = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys[k] = false)); };
+hold('L', 'ArrowLeft'); hold('R', 'ArrowRight');
+$('A').addEventListener('click', () => { if (nearShrine()) offerReach(); else { target = SHRINE - 26; } });
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'explore') return;
+  const r = cv.getBoundingClientRect(), wx = cam + (e.clientX - r.left) / r.width * W;
+  if (Math.abs(wx - SHRINE) < 24 && nearShrine()) offerReach(); else target = wx;
+});
+
+/* ---------- drawing ---------- */
+const shrineScreenX = () => SHRINE - cam;
+function drawShrine(t) {
+  const x = shrineScreenX(), base = GY - 12, bob = Math.round(Math.sin(t / 600) * 2);
+  if (x < -60 || x > W + 60) return;
+  const gx = x - 17, gy = base - 36;
+  // glow under glass
+  cx.fillStyle = 'rgba(255,214,236,.35)'; cx.fillRect(gx - 3, base - 2, 40, 2);
+  // console floating inside
+  const cw = consoleSp.width, ch = consoleSp.height;
+  cx.drawImage(consoleSp, Math.round(x - cw / 2), gy + 12 + bob);
+  // glass cube
+  cx.fillStyle = 'rgba(226,238,255,.28)'; cx.fillRect(gx, gy, 34, 34);
+  cx.fillStyle = 'rgba(255,255,255,.75)'; cx.fillRect(gx, gy, 34, 1); cx.fillRect(gx, gy, 1, 34);
+  cx.fillStyle = 'rgba(181,143,201,.7)'; cx.fillRect(gx, gy + 33, 34, 1); cx.fillRect(gx + 33, gy, 1, 34);
+  cx.fillStyle = 'rgba(255,255,255,.45)';
+  for (let i = 0; i < 10; i++) cx.fillRect(gx + 4 + i, gy + 14 - i, 1, 1);
+  for (let i = 0; i < 5; i++) cx.fillRect(gx + 4 + i, gy + 20 - i, 1, 1);
+  // twinkles
+  const tw = (t / 300 | 0) % 4;
+  cx.fillStyle = '#fffaf0';
+  [[gx - 4, gy + 6], [gx + 37, gy + 12], [gx + 30, gy - 5], [gx + 8, gy - 3]].forEach(([a, b], i) => { if ((i + tw) % 2) { cx.fillRect(a, b, 1, 1); cx.fillRect(a - 1, b, 3, 1); cx.fillRect(a, b - 1, 1, 3); } });
+  // ripple when reaching in
+  if (state === 'reach') {
+    ripple += .6;
+    cx.strokeStyle = `rgba(255,236,250,${Math.max(0, .9 - ripple / 60)})`; cx.lineWidth = 1;
+    for (let k = 0; k < 3; k++) { const r = (ripple + k * 12) % 48; cx.strokeRect(Math.round(x - r / 2) + .5, Math.round(gy + 17 - r / 2) + .5, r, r); }
+  }
+}
+function drawRays(t) {
+  const [sx, sy] = layers.sun;
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) {
+    const a = 1.95 + i * .16 + Math.sin(t / 3000 + i) * .02, len = H * 1.6, w = .035 + (i % 2) * .02;
+    cx.fillStyle = `rgba(255,236,200,${.05 + Math.sin(t / 1500 + i * 2) * .015})`;
+    cx.beginPath(); cx.moveTo(sx, sy);
+    cx.lineTo(sx + Math.cos(a - w) * len, sy + Math.sin(a - w) * len);
+    cx.lineTo(sx + Math.cos(a + w) * len, sy + Math.sin(a + w) * len); cx.fill();
+  }
+  cx.restore();
+}
+function scene(t, dt) {
+  cx.drawImage(layers.sky, 0, 0);
+  clouds.forEach(c => { c.x += still ? 0 : c.v * dt * .06; if (c.x > W + 10) c.x = -c.c.width; cx.drawImage(c.c, Math.round(c.x - cam * .05), Math.round(c.y)); });
+  cx.drawImage(layers.far, -Math.round(cam * .25), 0);
+  cx.drawImage(layers.mid, -Math.round(cam * .6), 0);
+  drawRays(t);
+  cx.drawImage(layers.ground, -Math.round(cam), 0);
+  drawShrine(t);
+  // butterflies
+  bflies.forEach((b, i) => {
+    b.t += dt * .06;
+    const bx = Math.round(b.x + Math.sin(b.t / 40 + i) * 40 - cam), by = Math.round(b.y + Math.sin(b.t / 13) * 6), flap = (b.t / 6 | 0) % 2;
+    cx.fillStyle = b.c;
+    if (flap) { cx.fillRect(bx - 2, by, 2, 2); cx.fillRect(bx + 1, by, 2, 2); } else { cx.fillRect(bx - 1, by - 1, 1, 3); cx.fillRect(bx + 1, by - 1, 1, 3); }
+    cx.fillStyle = '#5b4562'; cx.fillRect(bx, by, 1, 2);
+  });
+  // cat + girl
+  const cf = CATS.face > 0 ? catR : catL;
+  cx.drawImage(cf[CATS.frame], Math.round(CATS.x - cam - 5), GY + 4);
+  const gs = state === 'reach' ? girlReach : (P.face > 0 ? girlR : girlL)[P.frame];
+  cx.fillStyle = 'rgba(59,45,69,.18)'; cx.fillRect(Math.round(P.x - cam - 4), GY + 9, 9, 1);
+  cx.drawImage(gs, Math.round(P.x - cam - 6), GY - 6);
+  // motes
+  cx.fillStyle = 'rgba(255,250,220,.85)';
+  motes.forEach(m => { if (!still) { m.y -= m.v * dt * .06; m.x += Math.sin(t / 900 + m.p) * .05; if (m.y < -2) { m.y = GY; m.x = Math.random() * W; } } if ((t / 400 + m.p | 0) % 3) cx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); });
+}
+
+function update(dt) {
+  if (state === 'explore') {
+    let dir = (keys.ArrowRight || keys.d || keys.D ? 1 : 0) - (keys.ArrowLeft || keys.a || keys.A ? 1 : 0);
+    if (dir) target = null;
+    if (target !== null) { const d = target - P.x; dir = Math.abs(d) < 2 ? 0 : Math.sign(d); if (!dir) target = null; }
+    P.vx = dir * .055 * dt;
+    const near = nearShrine();
+    if (near && !wasNear) { target = null; wasNear = true; offerReach(); }
+    if (!near) wasNear = false;
+  } else if (state !== 'reach') P.vx = 0;
+  if (state === 'reach') { const d = (SHRINE - 22) - P.x; P.vx = Math.abs(d) > 1 ? Math.sign(d) * .03 * dt : 0; }
+  P.x = Math.max(16, Math.min(SHRINE - 20, P.x + P.vx));
+  if (P.vx) { P.face = Math.sign(P.vx); P.ft += dt; if (P.ft > 140) { P.ft = 0; P.frame = P.frame === 1 ? 2 : 1; } } else P.frame = 0;
+  // cat follows lazily
+  const gap = P.x - P.face * 16 - CATS.x;
+  if (Math.abs(gap) > 3) { CATS.x += Math.sign(gap) * Math.min(Math.abs(gap), .06 * dt); CATS.face = Math.sign(gap); CATS.frame = (performance.now() / 160 | 0) % 2; }
+  // camera
+  const want = Math.max(0, Math.min(WORLD - W + 40, P.x - W * .42));
+  cam += (want - cam) * Math.min(1, dt * .006);
+}
+
+function drawCollapse(now) {
+  const el = now - collapseT;
+  cx.fillStyle = '#1a1422'; cx.fillRect(0, 0, W, H);
+  // stars fade in
+  cx.fillStyle = 'rgba(255,240,250,.8)';
+  for (let i = 0; i < 40; i++) { const sx = (i * 73) % W, sy = (i * 151) % H; if (((now / 500 + i) | 0) % 3) cx.fillRect(sx, sy, 1, 1); }
+  let alive = 0;
+  (tiles || []).forEach(tl => {
+    if (el < tl.delay) { cx.drawImage(tl.c, tl.x, tl.y); alive++; return; }
+    const k = (el - tl.delay) / 16;
+    const x = tl.x + tl.vx * k * 6, y = tl.y + tl.vy * k * 4 + .045 * k * k, a = Math.max(0, 1 - k / 70);
+    if (a > 0 && y < H + 8) { cx.globalAlpha = a; cx.drawImage(tl.c, Math.round(x), Math.round(y)); alive++; }
+  });
+  cx.globalAlpha = 1;
+  // console rises and grows to the centre
+  const p = Math.min(1, el / 2600), e = 1 - Math.pow(1 - p, 3);
+  const fit = Math.max(innerWidth / W, innerHeight / H), visW = innerWidth / fit, visH = innerHeight / fit;
+  const maxScale = Math.max(2, Math.floor(Math.min(visW * .86 / consoleSp.width, visH * .5 / consoleSp.height)));
+  const s = 1 + (maxScale - 1) * e;
+  const fromX = shrineScreenX(), fromY = GY - 42;
+  const x = fromX + (W / 2 - fromX) * e, y = fromY + (H / 2 - fromY) * e;
+  const w = consoleSp.width * s, h = consoleSp.height * s;
+  cx.drawImage(consoleSp, Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h));
+  if (p >= 1) {                                  // screen lights up
+    const sx = Math.round(x - w / 2 + 7 * s), sy = Math.round(y - h / 2 + 3 * s), sw = Math.round(14 * s), sh = Math.round(5 * s);
+    const glow = .5 + Math.sin(now / 200) * .2;
+    cx.fillStyle = `rgba(255,247,238,${glow})`; cx.fillRect(sx, sy, sw, sh);
+    if (state === 'collapse') bootUp();
+  }
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  if (state === 'collapse' || state === 'console') drawCollapse(now);
+  else { update(dt); scene(now - t0, dt); }
+  requestAnimationFrame(frame);
+}
+build();
+addEventListener('resize', () => { if (state !== 'collapse' && state !== 'console') build(); });
+requestAnimationFrame(frame);
+}
+</script>
 </body>
 </html>
